@@ -100,7 +100,7 @@ class StorybookPDFExporter:
         logger.info("Compressing PDF content streams...")
         for pg in pdf_writer.pages:
             pg.compress_content_streams()
-        pdf_writer.compress_identical_objects(remove_identicals=True, remove_orphans=True)
+        pdf_writer.compress_identical_objects()
 
         output = io.BytesIO()
         pdf_writer.write(output)
@@ -223,7 +223,7 @@ class StorybookPDFExporter:
 
         for pg in pdf_writer.pages:
             pg.compress_content_streams()
-        pdf_writer.compress_identical_objects(remove_identicals=True, remove_orphans=True)
+        pdf_writer.compress_identical_objects()
 
         output = io.BytesIO()
         pdf_writer.write(output)
@@ -303,7 +303,7 @@ class StorybookPDFExporter:
         compress_pdf_images(pdf_writer, quality=75, max_dimension=1920)
         for pdf_page in pdf_writer.pages:
             pdf_page.compress_content_streams()
-        pdf_writer.compress_identical_objects(remove_identicals=True, remove_orphans=True)
+        pdf_writer.compress_identical_objects()
 
         output = io.BytesIO()
         pdf_writer.write(output)
