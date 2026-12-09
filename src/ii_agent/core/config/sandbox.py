@@ -9,16 +9,17 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 _DEFAULT_SANDBOX_TIMEOUT_SECONDS = 7200  # 2 hours
 
 # Type aliases
-SandboxProvider = Literal["e2b", "docker", "local"]
+SandboxProvider = Literal["e2b", "docker", "local", "floo"]
 
 
 class SandboxSettings(BaseSettings):
     """Sandbox environment configuration.
 
     Environment variables use SANDBOX_ prefix:
-        SANDBOX_PROVIDER: Sandbox provider ("e2b", "docker", "local")
+        SANDBOX_PROVIDER: Sandbox provider ("e2b", "docker", "local", "floo")
         SANDBOX_E2B_API_KEY: E2B API key
         SANDBOX_E2B_TEMPLATE_ID: E2B template ID
+        SANDBOX_FLOO_API_KEY: Floo API key (FLOO_KEY is also accepted)
         SANDBOX_TIMEOUT_SECONDS: Sandbox timeout in seconds
         SANDBOX_AUTO_PAUSE: Whether to auto-pause on inactivity
         SANDBOX_USER: Default user path
@@ -41,7 +42,7 @@ class SandboxSettings(BaseSettings):
     # Provider settings
     provider: SandboxProvider = Field(
         default="e2b",
-        description="Sandbox provider to use (e2b, docker, or local)",
+        description="Sandbox provider to use (e2b, docker, local, or floo)",
     )
 
     timeout_seconds: int = Field(
@@ -64,6 +65,17 @@ class SandboxSettings(BaseSettings):
     e2b_domain: Optional[str] = Field(
         default=None,
         description="E2B custom domain (None uses E2B default)",
+    )
+
+    # Floo-specific settings
+    floo_api_key: Optional[str] = Field(
+        default=None,
+        description="Floo API key (required when using Floo provider; FLOO_KEY also accepted)",
+    )
+
+    floo_app_name: str = Field(
+        default="ii-agent",
+        description="Floo app name that sandboxes are created under",
     )
 
     extended_timeout_seconds: int = Field(
@@ -110,3 +122,11 @@ class SandboxSettings(BaseSettings):
                 "E2B API key is required when using E2B provider. "
                 "Set SANDBOX_E2B_API_KEY environment variable."
             )
+        if self.provider == "floo" and not self.floo_api_key:
+            import os
+
+            if not os.environ.get("FLOO_KEY"):
+                raise ValueError(
+                    "Floo API key is required when using Floo provider. "
+                    "Set SANDBOX_FLOO_API_KEY (or FLOO_KEY) environment variable."
+                )

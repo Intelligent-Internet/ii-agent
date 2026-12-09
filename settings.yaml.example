@@ -26,6 +26,10 @@ providers:
     name: E2B
     env_key: E2B_API_KEY
     required_for: [sandbox]
+  floo:
+    name: Floo
+    env_key: FLOO_KEY
+    required_for: [sandbox]
   stripe:
     name: Stripe
     env_key: STRIPE_API_KEY
