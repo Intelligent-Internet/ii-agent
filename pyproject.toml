@@ -54,6 +54,7 @@ dependencies = [
   "pydantic==2.11.7",
   "pydantic-settings>=2.10.1",
   "e2b-code-interpreter>=2.4.1",
+  "floo-sandbox>=0.2.0",
   "elevenlabs==2.32.0",
   "python-socketio>=5.13.0",
   "gcloud-aio-storage==9.5.0",
