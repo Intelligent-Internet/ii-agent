@@ -153,30 +153,42 @@ class TestOpenAIResponsesUsingReasoningModel:
 
 class TestOpenAIResponsesSetReasoningRequestParam:
     def test_sets_reasoning_key(self):
-        m = OpenAIResponses()
+        m = OpenAIResponses(id="gpt-5")
         params = m._set_reasoning_request_param({})
         assert "reasoning" in params
 
     def test_effort_set_when_present(self):
-        m = OpenAIResponses(reasoning_effort="high")
+        m = OpenAIResponses(id="gpt-5", reasoning_effort="high")
         params = m._set_reasoning_request_param({})
         assert params["reasoning"]["effort"] == "high"
 
     def test_summary_set_when_present(self):
-        m = OpenAIResponses(reasoning_summary="concise")
+        m = OpenAIResponses(id="gpt-5", reasoning_summary="concise")
         params = m._set_reasoning_request_param({})
         assert params["reasoning"]["summary"] == "concise"
 
     def test_empty_reasoning_when_no_effort_or_summary(self):
         # When reasoning_effort and reasoning_summary are both None,
         # _set_reasoning_request_param sets reasoning to self.reasoning or {}
-        m = OpenAIResponses()
+        m = OpenAIResponses(id="gpt-5")
         m.reasoning = None
         params = m._set_reasoning_request_param({})
         # An empty dict is set for reasoning; since it's falsy, get_request_params
         # may filter it out, but the key is present at this stage
         assert "reasoning" in params
         assert params["reasoning"] == {}
+
+    @pytest.mark.parametrize(
+        "model_id", ["gpt-4.1", "gpt-4o-mini", "gpt-3.5-turbo", "chatgpt-4o-latest", "ft:gpt-4o:org"]
+    )
+    def test_not_sent_to_models_that_reject_it(self, model_id):
+        m = OpenAIResponses(id=model_id, reasoning={"effort": "medium"}, reasoning_effort="high")
+        assert "reasoning" not in m.get_request_params()
+
+    @pytest.mark.parametrize("model_id", ["gpt-5", "o3", "o4-mini", "my-deployment"])
+    def test_sent_to_other_models(self, model_id):
+        m = OpenAIResponses(id=model_id, reasoning={"effort": "medium"})
+        assert m.get_request_params()["reasoning"] == {"effort": "medium"}
 
 
 # ---------------------------------------------------------------------------

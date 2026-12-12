@@ -113,8 +113,19 @@ class OpenAIResponses(Model):
             self.id.startswith("o3") or self.id.startswith("o4-mini") or self.id.startswith("gpt-5")
         )
 
+    def _rejects_reasoning_param(self) -> bool:
+        """Return True if the model is known not to accept the `reasoning` parameter.
+
+        Other ids are assumed to accept it, since a deployment behind `base_url`
+        can have any name.
+        """
+        return self.id.removeprefix("ft:").startswith(("gpt-3.5", "gpt-4", "chatgpt-"))
+
     def _set_reasoning_request_param(self, base_params: Dict[str, Any]) -> Dict[str, Any]:
         """Set the reasoning request parameter."""
+        if self._rejects_reasoning_param():
+            return base_params
+
         base_params["reasoning"] = self.reasoning or {}
 
         if self.reasoning_effort is not None:
